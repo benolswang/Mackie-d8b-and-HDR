@@ -42,6 +42,7 @@ To stop both, run `docker compose stop`. [container/README.md](container/README.
 | Path | Contents |
 |---|---|
 | `container/` | The emulator setup: this project's own work |
+| `sbom/` | [Software bill of materials](sbom/README.md): every component and its license |
 | `*.zip`, `original source/` | Mackie's installers and owner's manuals |
 | `screenshots/` | Pictures of both products running |
 
@@ -64,6 +65,8 @@ Different parts of this repository belong to different people:
 
 - **Mackie's software and manuals** remain the copyright of their owners. No license from this project covers them, and nothing here grants you rights to them. They were already publicly available online and are included to help preserve discontinued products. Rights holders can open an issue about any file.
 - **Everything else**, meaning the container setup, the changes to QEMU and the documentation, is licensed under the [GNU GPL, version 2](LICENSE) or, at your option, any later version. The QEMU changes modify code under that same license. If you share a built container image, the GPL also requires you to offer the matching source.
+
+The container also includes Debian packages and other software under their own licenses. The [software bill of materials](sbom/README.md) lists them all.
 
 The screenshots show Mackie's software, so its owners' rights apply to what they depict.
 
