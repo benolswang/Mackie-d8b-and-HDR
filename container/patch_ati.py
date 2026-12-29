@@ -160,68 +160,86 @@ if 'mackie_pointer' not in s:
 }
 
 static void pointer_event(VncState *vs,''',1)
-    s=s.replace('''    } else {
-        if (vs->last_x != -1) {''','''    } else {
-        if (mackie_pointer(x, y, width, height)) {
-            qemu_input_queue_rel(con, INPUT_AXIS_X, 0);
-        } else if (vs->last_x != -1) {''',1)
     s=s.replace('#include "vnc.h"\n','#include "vnc.h"\n#include "exec/cpu-common.h"\n',1)
-    assert 'mackie_pointer(x, y' in s and 'cpu-common.h' in s; open(p,'w').write(s)
+    assert 'mackie_pointer(int x' in s and 'cpu-common.h' in s; open(p,'w').write(s)
 
 # ---- Hold each mouse button change for at least 50 ms: the software polls the buttons and
-# misses the near-instant clicks that trackpads produce.
+# misses the near-instant clicks that trackpads produce. It also reads position and buttons at
+# separate moments, so movement waits in the same queue; otherwise a quick click followed by a
+# move turns into a drag.
 p=sys.argv[1]+'/ui/vnc.c'; s=open(p).read()
-if 'mackie_buttons' not in s:
-    s=s.replace('static bool mackie_pointer(','''#define MACKIE_HOLD_MS 50
+if 'mackie_event' not in s:
+    s=s.replace('static void pointer_event(VncState *vs,','''#define MACKIE_HOLD_MS 50
+typedef struct {
+    int mask, x, y, w, h;
+} MackieEvent;
 static struct {
     QEMUTimer *timer;
     QemuConsole *con;
     uint32_t *map;
-    int sent, n, q[32];
+    int sent, n, x, y;
+    bool moved;
     int64_t last;
+    MackieEvent q[64];
 } mb;
 
-static void mackie_buttons_run(void *opaque)
+static void mackie_run(void *opaque)
 {
-    int64_t now = qemu_clock_get_ms(QEMU_CLOCK_REALTIME);
+    while (mb.n) {
+        MackieEvent e = mb.q[0];
+        int64_t now = qemu_clock_get_ms(QEMU_CLOCK_REALTIME);
 
-    if (mb.n && now - mb.last >= MACKIE_HOLD_MS) {
-        qemu_input_update_buttons(mb.con, mb.map, mb.sent, mb.q[0]);
-        qemu_input_event_sync();
-        mb.sent = mb.q[0];
-        mb.last = now;
+        if (now - mb.last < MACKIE_HOLD_MS) {
+            timer_mod(mb.timer, mb.last + MACKIE_HOLD_MS);
+            return;
+        }
         memmove(mb.q, mb.q + 1, --mb.n * sizeof(mb.q[0]));
-    }
-    if (mb.n) {
-        timer_mod(mb.timer, mb.last + MACKIE_HOLD_MS);
+        if (mackie_pointer(e.x, e.y, e.w, e.h)) {
+            qemu_input_queue_rel(mb.con, INPUT_AXIS_X, 0);
+        } else if (mb.moved) {
+            qemu_input_queue_rel(mb.con, INPUT_AXIS_X, e.x - mb.x);
+            qemu_input_queue_rel(mb.con, INPUT_AXIS_Y, e.y - mb.y);
+        }
+        qemu_input_event_sync();
+        mb.x = e.x;
+        mb.y = e.y;
+        mb.moved = true;
+        if (e.mask != mb.sent) {
+            qemu_input_update_buttons(mb.con, mb.map, mb.sent, e.mask);
+            qemu_input_event_sync();
+            mb.sent = e.mask;
+            mb.last = now;
+        }
     }
 }
 
-static void mackie_buttons(QemuConsole *con, uint32_t *map, int mask)
+static void mackie_event(QemuConsole *con, uint32_t *map, MackieEvent e)
 {
+    int before = mb.n > 1 ? mb.q[mb.n - 2].mask : mb.sent;
+
     if (!mb.timer) {
-        mb.timer = timer_new_ms(QEMU_CLOCK_REALTIME, mackie_buttons_run, NULL);
+        mb.timer = timer_new_ms(QEMU_CLOCK_REALTIME, mackie_run, NULL);
     }
     mb.con = con;
     mb.map = map;
-    if (mb.n == ARRAY_SIZE(mb.q)) {
+    /* only the latest of several waiting moves matters; never merge into a button change */
+    if (mb.n && ((e.mask == mb.q[mb.n - 1].mask && e.mask == before) ||
+                 mb.n == ARRAY_SIZE(mb.q))) {
         mb.n--;
     }
-    mb.q[mb.n++] = mask;
-    mackie_buttons_run(NULL);
+    mb.q[mb.n++] = e;
+    mackie_run(NULL);
 }
 
-static bool mackie_pointer(''',1)
+static void pointer_event(VncState *vs,''',1)
     a=s.index('static void pointer_event(')
-    t=s[a:].replace('''        qemu_input_update_buttons(con, bmap, vs->last_bmask, button_mask);
+    t=s[a:].replace('''    if (vs->last_bmask != button_mask) {
+''','''    if (!vs->absolute && !vnc_has_feature(vs, VNC_FEATURE_POINTER_TYPE_CHANGE)) {
+        mackie_event(con, bmap, (MackieEvent){ button_mask, x, y, width, height });
         vs->last_bmask = button_mask;
+        return;
     }
-''','',1).replace('''    if (vs->last_bmask != button_mask) {
-''','',1).replace('''    qemu_input_event_sync();
-}''','''    qemu_input_event_sync();
-    if (vs->last_bmask != button_mask) { /* after the position is set */
-        mackie_buttons(con, bmap, button_mask);
-        vs->last_bmask = button_mask;
-    }
-}''',1)
-    s=s[:a]+t; assert 'mackie_buttons(con, bmap' in s; open(p,'w').write(s)
+
+    if (vs->last_bmask != button_mask) {
+''',1)
+    s=s[:a]+t; assert s.count('mackie_event(con, bmap') == 1; open(p,'w').write(s)
