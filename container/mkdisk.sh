@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # mkdisk.sh hdr|d8b OUT.img : builds a bootable disk from Mackie's own install floppies in /originals
 set -e -o pipefail; export MTOOLS_SKIP_CHECK=1
 T=$(mktemp -d); trap 'rm -rf $T' EXIT; mkdir $T/z $T/C; cd $T

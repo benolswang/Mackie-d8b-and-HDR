@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 import sys,zlib,struct,os
 out=sys.argv[1]; d=b''.join(open(f,'rb').read() for f in sys.argv[2:])
 p=0; total=0; n=0; seen={}

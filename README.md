@@ -63,8 +63,9 @@ The two zip files hold the same installers plus floppy images made from them. Th
 Different parts of this repository belong to different people:
 
 - **Mackie's software and manuals** remain the copyright of their owners. No license from this project covers them, and nothing here grants you rights to them. They were already publicly available online and are included to help preserve discontinued products. Rights holders can open an issue about any file.
-- **The changes to QEMU** (`container/patch_ati.py` and `container/ati_pm4.inc`) are licensed under the [GNU GPL, version 2 or later](LICENSES/GPL-2.0-or-later.txt), like the QEMU code they modify. If you share a built container image, the GPL also requires you to offer the matching source.
-- **The rest of `container/`** has no license yet.
+- **Everything else**, meaning the container setup, the changes to QEMU and the documentation, is licensed under the [GNU GPL, version 2](LICENSE) or, at your option, any later version. The QEMU changes modify code under that same license. If you share a built container image, the GPL also requires you to offer the matching source.
+
+The screenshots show Mackie's software, so its owners' rights apply to what they depict.
 
 ## Not affiliated with Mackie
 

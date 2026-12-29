@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # PRODUCT=hdr|d8b ; disk is kept in /data so projects and settings survive restarts
 set -e; D=/data/$PRODUCT.img
 [ -f "$D" ] || { echo "First start: building the $PRODUCT disk from the original installers"; /app/mkdisk.sh "$PRODUCT" "$D"; }

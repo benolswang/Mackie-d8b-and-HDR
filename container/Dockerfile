@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Stage 1: QEMU with a more complete ATI Rage 128 (see patch_ati.py)
 FROM debian:trixie-slim AS build
 RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources \

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 import sys,os,struct
 img,out=sys.argv[1:3]
 d=open(img,'rb').read()

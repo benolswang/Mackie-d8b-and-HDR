@@ -13,7 +13,7 @@ Open an issue with your computer and Docker version, which product you ran, what
 3. Check that both reach their main screen and that the mouse and keyboard work.
 4. Say in the pull request what you tested, and on which computer.
 
-Changes to `patch_ati.py` and `ati_pm4.inc` are accepted under the GNU GPL, version 2 or later.
+By sending a change, you agree to license it under the GNU GPL, version 2 or later.
 
 ## Please don't post
 
