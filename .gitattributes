@@ -1,0 +1,2 @@
+# Never convert line endings: original files must stay byte-for-byte identical.
+* -text
