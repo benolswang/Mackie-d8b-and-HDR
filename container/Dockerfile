@@ -18,6 +18,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 li
     seabios qemu-system-data novnc websockify python3 unzip mtools dosfstools fdisk socat tzdata \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /src/o/qemu-system-i386 /usr/local/bin/
-COPY fat12.py unpack.py mkrom.py mkdisk.sh start.sh /app/
+COPY fat12.py unpack.py mkrom.py mkdisk.sh start.sh floppies.sha256 /app/
 RUN chmod +x /app/*.sh
 CMD ["/app/start.sh"]

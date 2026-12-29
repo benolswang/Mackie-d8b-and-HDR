@@ -3,12 +3,18 @@
 set -e -o pipefail; export MTOOLS_SKIP_CHECK=1
 T=$(mktemp -d); trap 'rm -rf $T' EXIT; mkdir $T/z $T/C; cd $T
 case $1 in
- hdr) unzip -q /originals/Mackie_HDR2496_OS_1.4_build420.zip 'floppy_images/*' -d z; F=(z/floppy_images/HDR420D1.img z/floppy_images/HDR420D2.img)
+ hdr) Z=Mackie_HDR2496_OS_1.4_build420.zip; N=(HDR420D1.img HDR420D2.img)
       INI=System/hdr.ini; CFG='dspport:1 controlport:0 serial:off midi:off 9pin:off fpga:fpga_HDR.c dsp:dsp_HDR.c';;
- d8b) unzip -q /originals/Mackie_d8b_OS_5.1_build445.zip 'floppy_images/*' -d z; F=(z/floppy_images/*disk1.img z/floppy_images/*disk2.img z/floppy_images/*disk3.img)
+ d8b) Z=Mackie_d8b_OS_5.1_build445.zip; N=(d8b51_build445_disk1.img d8b51_build445_disk2.img d8b51_build445_disk3.img)
       INI=system5/D8B5.ini; CFG='dspport:1 controlport:0 serial:off midi:off';;
  *) echo "unknown product $1"; exit 1;;
 esac
+# the floppies come from the zip, or from loose images in floppy_images/
+if [ -f "/originals/$Z" ]; then unzip -q "/originals/$Z" 'floppy_images/*' -d z; else mkdir z/floppy_images; fi
+F=(); for f in "${N[@]}"; do i=z/floppy_images/$f
+  [ -f "$i" ] || cp "/originals/floppy_images/$f" "$i" 2>/dev/null || { echo "Missing $f. Put $Z in the repository folder, or put your own floppy images in its floppy_images folder."; exit 1; }
+  (cd z/floppy_images && grep " $f\$" /app/floppies.sha256 | sha256sum -c --quiet -) || { echo "$f is not the expected version (see container/floppies.sha256)."; exit 1; }
+  F+=("$i"); done
 n=0; D=(); for f in "${F[@]}"; do n=$((n+1)); python3 -I /app/fat12.py "$f" d$n >/dev/null; D+=(d$n/DISK$n.IMG); done
 python3 -I /app/unpack.py C "${D[@]}" >/dev/null
 # the one configuration change: Mackie's own switch for running without the hardware

@@ -12,7 +12,8 @@ TZ=$(readlink /etc/localtime | sed 's#.*zoneinfo/##') docker compose up -d
 ```
 
 The first start on a new computer builds the emulator (several minutes) and then creates
-each product's disk from the two original zip files in the folder above. Give the software
+each product's disk from the two original zip files in the folder above, or from your own
+floppy images (see the [main README](../README.md)). Give the software
 up to a minute to appear after that.
 
 - HDR: http://localhost:6081/vnc.html?autoconnect=1&resize=scale

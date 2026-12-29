@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Rage 128 drawing packets, added to QEMU by patch_ati.py in December 2026. */
 /*
  * Rage 128 PM4 type-3 2D packets, 8/16/24/32bpp, as used by the SciTech
  * Nucleus driver. Layouts were taken from the traffic the driver sends.
