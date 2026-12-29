@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Changes to QEMU 10.0 (https://www.qemu.org), made in December 2026. Contains and modifies code from
+# hw/display/ati.c, Copyright (c) 2019 BALATON Zoltan. The other files it edits are MIT-licensed.
 # Adds the Rage 128 PLL register file (CLOCK_CNTL_INDEX/DATA) that QEMU's ati-vga lacks.
 import sys
 r=sys.argv[1]+'/hw/display/'
